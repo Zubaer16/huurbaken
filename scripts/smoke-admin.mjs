@@ -24,6 +24,8 @@ if (!password || password.length < 24 || !secret || secret.length < 32)
 const client = new pg.Client({ connectionString: dbUrl.href })
 const ids = []
 const seedIds = []
+const sampleMessage =
+  'Two rented homes, "both occupied". <script>not markup</script>'
 const key = createHmac('sha256', secret)
   .update('admin-login-v1\0')
   .update('local')
@@ -92,6 +94,7 @@ try {
     if (locale === 'nl') await page.locator('#phone').fill('+49 0000000000')
     await page.locator('#location').fill('Leipzig (demo)')
     await page.locator('#propertyType').selectOption(property)
+    if (locale === 'en') await page.locator('#message').fill(sampleMessage)
     const responsePromise = page.waitForResponse(
       (response) =>
         response.url() === endpoint.href &&
@@ -144,6 +147,57 @@ try {
   await expect(displayed.nth(1).locator('td').nth(2)).toHaveText(
     '+49 0000000000',
   )
+  const detailsButton = displayed
+    .nth(0)
+    .getByRole('button', { name: 'View details: Demo owner EN' })
+  await detailsButton.click()
+  const details = page.getByRole('dialog', { name: 'Enquiry details' })
+  await expect(details).toBeVisible()
+  await expect(
+    details.getByRole('heading', { name: 'Additional message' }),
+  ).toBeVisible()
+  await expect(details.getByText(sampleMessage, { exact: true })).toBeVisible()
+  await expect(
+    details.getByText('owner-en@example.com', { exact: true }),
+  ).toBeVisible()
+  await expect(details.locator('script')).toHaveCount(0)
+  await expect(details.getByRole('button')).toHaveCount(1)
+  const bounds = await details.boundingBox()
+  assert.ok(
+    bounds &&
+      bounds.x >= 0 &&
+      bounds.y >= 0 &&
+      bounds.x + bounds.width <= 391 &&
+      bounds.y + bounds.height <= 845,
+  )
+  await page.keyboard.press('Escape')
+  await expect(details).not.toBeVisible()
+  await expect(detailsButton).toBeFocused()
+  await page.getByRole('link', { name: 'NL – Nederlands' }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'nl')
+  await displayed
+    .nth(0)
+    .getByRole('button', { name: 'Details bekijken: Demo owner EN' })
+    .click()
+  const nlDetails = page.getByRole('dialog', { name: 'Aanvraagdetails' })
+  await expect(
+    nlDetails.getByRole('heading', { name: 'Aanvullend bericht' }),
+  ).toBeVisible()
+  await expect(
+    nlDetails.getByText(sampleMessage, { exact: true }),
+  ).toBeVisible()
+  await nlDetails.getByRole('button', { name: 'Sluiten' }).click()
+  await expect(nlDetails).not.toBeVisible()
+  await displayed
+    .nth(1)
+    .getByRole('button', { name: 'Details bekijken: Demo owner NL' })
+    .click()
+  await expect(
+    nlDetails.getByText('Geen aanvullend bericht opgegeven.'),
+  ).toBeVisible()
+  await nlDetails.getByRole('button', { name: 'Sluiten' }).click()
+  await page.getByRole('link', { name: 'EN – English' }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(
     page.getByText('Showing 1–20 of 207 · Newest first'),
   ).toBeVisible()
@@ -207,10 +261,13 @@ try {
     )
 
   const stored = await client.query(
-    'SELECT locale FROM enquiries WHERE request_id=ANY($1::uuid[]) ORDER BY locale',
+    'SELECT locale, message FROM enquiries WHERE request_id=ANY($1::uuid[]) ORDER BY locale',
     [ids],
   )
-  assert.deepEqual(stored.rows, [{ locale: 'en' }, { locale: 'nl' }])
+  assert.deepEqual(stored.rows, [
+    { locale: 'en', message: sampleMessage },
+    { locale: 'nl', message: null },
+  ])
   const csv = await fetch(exportEndpoint, { headers: { Cookie: cookie } })
   assert.equal(csv.status, 200)
   assert.match(csv.headers.get('cache-control') ?? '', /no-store/)
@@ -219,6 +276,9 @@ try {
   assert.equal(lines.length, 208)
   assert.match(lines[1], /"House","English",/)
   assert.match(lines[2], /"Apartment building","Dutch",/)
+  assert.ok(lines[0].endsWith(',"Additional message"'))
+  assert.ok(lines[1].endsWith(`,"${sampleMessage.replace(/"/g, '""')}"`))
+  assert.ok(lines[2].endsWith(',""'))
   const dutchCsv = await fetch(new URL('/api/admin/export?locale=nl', base), {
     headers: { Cookie: cookie },
   })
@@ -227,6 +287,9 @@ try {
   assert.equal(nlLines.length, 208)
   assert.match(nlLines[0], /^"Naam","E-mailadres","Telefoonnummer",/)
   assert.match(nlLines[1], /"Huis","Engels",/)
+  assert.ok(nlLines[0].endsWith(',"Aanvullend bericht"'))
+  assert.ok(nlLines[1].endsWith(`,"${sampleMessage.replace(/"/g, '""')}"`))
+  assert.ok(nlLines[2].endsWith(',""'))
   await page.getByRole('link', { name: 'NL – Nederlands' }).click()
   await page.getByRole('button', { name: 'Uitloggen' }).click()
   await expect(page).toHaveURL(/\/admin\/nl\/login/)
@@ -242,7 +305,7 @@ try {
     /error=limited/,
   )
   console.log(
-    'Admin auth, public NL/EN browser submissions, bilingual dashboard, 207-row pagination, full localized CSV, logout and throttling passed.',
+    'Admin auth, public NL/EN browser submissions, bilingual dashboard, 207-row pagination, bilingual read-only details and message, full localized CSV, logout and throttling passed.',
   )
 } finally {
   if (browser) await browser.close()

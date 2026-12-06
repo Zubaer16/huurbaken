@@ -102,17 +102,23 @@ test('CSV quoting and formula neutralization', () => {
       phone: null,
       location: 'Leipzig',
       property_type: 'house',
+      message: 'Two apartments, "both rented".',
     },
   ]
   const csv = adminCsv(rows, adminCopy.en)
   assert.match(csv, /^"Name","Email","Phone",/)
   assert.match(
     csv,
-    /"Demo","owner@example.com","","Leipzig","House","Dutch","2026-01-01T00:00:00.000Z"\r\n$/,
+    /"Demo","owner@example.com","","Leipzig","House","Dutch","2026-01-01T00:00:00.000Z","Two apartments, ""both rented""."\r\n$/,
   )
   const nl = adminCsv(rows, adminCopy.nl)
   assert.match(nl, /^"Naam","E-mailadres","Telefoonnummer",/)
-  assert.match(nl, /"Huis","Nederlands","2026-01-01T00:00:00.000Z"\r\n$/)
+  assert.match(
+    nl,
+    /"Huis","Nederlands","2026-01-01T00:00:00.000Z","Two apartments, ""both rented""."\r\n$/,
+  )
+  assert.match(csv, /"Submitted \(UTC\)","Additional message"\r\n/)
+  assert.match(nl, /"Ingediend \(UTC\)","Aanvullend bericht"\r\n/)
   assert.equal(adminCsv([], adminCopy.en).trimEnd().split('\r\n').length, 1)
 })
 
@@ -186,4 +192,34 @@ test('locale routes preserve pagination and allow only supported language codes'
     adminHref('en', 'login', { error: 'invalid' }),
     '/admin/en/login?error=invalid',
   )
+})
+
+test('message CSV preserves text and line breaks, preserves literal markup and neutralizes formulas', () => {
+  const row = {
+    id: 'test',
+    created_at: new Date('2026-01-01T00:00:00Z'),
+    locale: 'en',
+    name: 'Demo',
+    email: null,
+    phone: '1234567',
+    location: 'Leipzig',
+    property_type: 'building',
+  }
+  const cases = [
+    [null, '""'],
+    ['', '""'],
+    [
+      'First line\nSecond, "quoted" line',
+      '"First line\nSecond, ""quoted"" line"',
+    ],
+    ['<script>text</script>', '"<script>text</script>"'],
+    ['=1+1', `"'=1+1"`],
+  ]
+  for (const copy of [adminCopy.en, adminCopy.nl]) {
+    for (const [message, expected] of cases) {
+      assert.ok(
+        adminCsv([{ ...row, message }], copy).endsWith(`,${expected}\r\n`),
+      )
+    }
+  }
 })

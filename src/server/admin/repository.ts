@@ -12,9 +12,10 @@ export type EnquiryRow = {
   phone: string | null
   location: string
   property_type: string
+  message: string | null
 }
 
-const selectEnquiries = `SELECT id, created_at, locale, name, email, phone, location, property_type
+const selectEnquiries = `SELECT id, created_at, locale, name, email, phone, location, property_type, message
   FROM enquiries ORDER BY created_at DESC, id DESC`
 
 // Count and page use one read-only snapshot; no artificial age or row cap.

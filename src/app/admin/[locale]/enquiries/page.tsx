@@ -12,6 +12,7 @@ import {
 } from '@/lib/admin'
 import { isLocale } from '@/lib/content'
 import { AdminHeader } from '@/components/admin-header'
+import { EnquiryDetails } from '@/components/enquiry-details'
 
 export const dynamic = 'force-dynamic'
 export default async function AdminEnquiries({
@@ -114,6 +115,7 @@ export default async function AdminEnquiries({
                             {label}
                           </th>
                         ))}
+                        <th scope="col">{copy.actions}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -133,6 +135,34 @@ export default async function AdminEnquiries({
                             <time dateTime={row.created_at.toISOString()}>
                               {utc.format(row.created_at)}
                             </time>
+                          </td>
+                          <td>
+                            <EnquiryDetails
+                              name={row.name}
+                              fields={copy.headers.map((label, index) => ({
+                                label,
+                                value: [
+                                  row.name,
+                                  row.email ?? '—',
+                                  row.phone ?? '—',
+                                  row.location,
+                                  copy.types[
+                                    row.property_type as keyof typeof copy.types
+                                  ] ?? row.property_type,
+                                  copy.languages[row.locale],
+                                  utc.format(row.created_at),
+                                ][index],
+                              }))}
+                              message={row.message}
+                              labels={{
+                                view: copy.viewDetails,
+                                title: copy.detailsTitle,
+                                message: copy.message,
+                                empty: copy.noMessage,
+                                close: copy.close,
+                                readOnly: copy.readOnly,
+                              }}
+                            />
                           </td>
                         </tr>
                       ))}

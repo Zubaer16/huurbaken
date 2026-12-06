@@ -25,9 +25,10 @@ export function adminCsv(
       row.property_type,
     copy.languages[row.locale],
     row.created_at.toISOString(),
+    row.message,
   ])
   return (
-    [copy.headers, ...records]
+    [[...copy.headers, copy.message], ...records]
       .map((record) => record.map(csvCell).join(','))
       .join('\r\n') + '\r\n'
   )

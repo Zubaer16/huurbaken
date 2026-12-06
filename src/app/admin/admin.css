@@ -215,3 +215,87 @@
     font-size: 0.75rem;
   }
 }
+
+.admin-detail-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--brick);
+  border-radius: 0.35rem;
+  color: var(--brick);
+  background: var(--paper);
+  font: inherit;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.admin-detail-trigger:hover {
+  background: var(--surface);
+}
+.admin-detail-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(36rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.95rem;
+  box-shadow: 0 1rem 4rem #29222233;
+}
+.admin-detail-dialog::backdrop {
+  background: #29222299;
+}
+.admin-detail-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.admin-detail-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 1.25rem;
+  margin: 0;
+}
+.admin-detail-fields dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+.admin-detail-fields dd {
+  margin: 0.15rem 0 0;
+  overflow-wrap: anywhere;
+}
+.admin-detail-message {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--surface);
+}
+.admin-detail-message h3 {
+  font: 750 0.9rem/1.4 var(--body);
+}
+.admin-detail-message p {
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.admin-detail-dialog .admin-detail-note {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+}
+@media (max-width: 520px) {
+  .admin-detail-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

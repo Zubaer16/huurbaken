@@ -17,8 +17,9 @@ Open `/admin` or `/admin/enquiries` for the English dashboard. Dutch and English
 1. Sign in as `admin` using the dedicated password supplied privately by the operator.
 2. Open the public Dutch or English website and submit the normal enquiry form using test data. The form can be used while signed out.
 3. Open or refresh the dashboard after confirmation. It lists all stored enquiries newest first (date and ID as a stable tie-breaker), with server-side pagination, separate email and phone columns and the submission language. Default 20 records per page; select 10, 20, 50 or 100. Changing page size resets to page one. Switching the admin UI language or refreshing keeps page and size. Invalid query values fall back to safe defaults; out-of-range pages clamp to the last available page.
-4. **Download CSV** exports the entire stored dataset, not only the current page, in the active admin language. Counts and page rows use one read-only database snapshot; concurrent writes or cleanup can change results between requests. There is no review marker, seven-day read filter, or 200-row read cap. The optional operator cleanup policy still deletes expired records when explicitly run.
-5. Sign out when finished. The account can view and export; no create, edit, or delete controls or data-mutation endpoints are provided to the admin.
+4. Choose **View details** (Dutch: **Details bekijken**) on a row to open the read-only enquiry dialog. It shows all submitted contact/property fields, original submission language, timestamp and optional message. Message text is displayed literally in its original language, with line breaks preserved; an empty message has a localized empty state. Close with the Close button or Escape; focus returns to the row action. On small screens scroll the table horizontally to the Actions column.
+5. **Download CSV** exports the entire stored dataset, not only the current page, in the active admin language, including the original additional message as the last column (empty when absent). Counts and page rows use one read-only database snapshot; concurrent writes or cleanup can change results between requests. There is no review marker, seven-day read filter, or 200-row read cap. The optional operator cleanup policy still deletes expired records when explicitly run.
+6. Sign out when finished. The account can view and export; no create, edit, or delete controls or data-mutation endpoints are provided to the admin.
 
 All stored enquiries are visible to authenticated admins. This is a test-data-only challenge: use a dedicated demo database, do not collect or import real personal information, and never share credentials for an environment containing real records. Do not give evaluators the database console, database credentials, or signing secret. Revoke demo access by rotating secrets after evaluation.
 
@@ -36,15 +37,15 @@ Set `ADMIN_PASSWORD` (a distinct random password, at least 24 characters) and `A
 
 ## Testing
 
-| Command                                           | What it verifies                                                                                                                                         |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run build`                                   | Production build and prerendered language pages                                                                                                          |
-| `npm run typecheck`                               | TypeScript across the app and tests                                                                                                                      |
-| `npm audit`                                       | Package advisories reported by the npm registry                                                                                                          |
-| `npx playwright install chromium` then `npm test` | Chromium tests against the production build on port 3041                                                                                                 |
-| `npm run test:db`                                 | HTTP methods, body-size limits, validation, concurrency, idempotency, rate limits, persistence and retention                                             |
-| `npm run test:admin:unit`                         | Token integrity, expiry, secret rotation, same-origin checks, CSV and stream bounds (Node 22.6+ type stripping)                                          |
-| `npm run test:admin`                              | Real Chromium + PostgreSQL admin flow: sign-in, NL/EN persistence, auth boundaries, 207-row pagination, locale switching, full CSV, sign-out, throttling |
+| Command                                           | What it verifies                                                                                                                                                                                                                       |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run build`                                   | Production build and prerendered language pages                                                                                                                                                                                        |
+| `npm run typecheck`                               | TypeScript across the app and tests                                                                                                                                                                                                    |
+| `npm audit`                                       | Package advisories reported by the npm registry                                                                                                                                                                                        |
+| `npx playwright install chromium` then `npm test` | Chromium tests against the production build on port 3041                                                                                                                                                                               |
+| `npm run test:db`                                 | HTTP methods, body-size limits, validation, concurrency, idempotency, rate limits, persistence and retention                                                                                                                           |
+| `npm run test:admin:unit`                         | Token integrity, expiry, secret rotation, same-origin checks, CSV/message escaping, pagination, locale routes and stream bounds (Node 22.6+ type stripping)                                                                            |
+| `npm run test:admin`                              | Real Chromium + PostgreSQL admin flow: sign-in, NL/EN persistence, auth boundaries, 207-row pagination, locale switching, read-only details and message/empty states, focus restoration, mobile dialog, full CSV, sign-out, throttling |
 
 Run `npm run build` before the browser tests. The browser suite intercepts the enquiry responses, so it runs without a database or writes to the public site. It covers keyboard navigation, localized form states and the responsive matrix at 320, 390, 768, 1024, 1440 and 1920 px in both languages.
 
@@ -68,13 +69,20 @@ Collect fictional data only. Maintain a seven-day cleanup threshold. The operato
 - Check the target and count. Pass `-- --apply` to apply the seven-day retention policy. Recent records are preserved. The command prints aggregate counts and also removes admin login counters older than seven days. Apply migrations 004 and 005 before using the updated cleanup command. Expired legacy login counters are also cleaned when applying.
 - Managed backups may retain records beyond this threshold according to provider settings.
 
+## Evaluator checklist
+
+- Open the live HTTPS site in both languages and use the language switch. Check phone, tablet and desktop layouts.
+- Submit a fictional enquiry with an optional message; use example.com contact details and no real personal information.
+- With the privately supplied demo admin credentials, verify the new record, open its details, switch admin language and download CSV. The message stays in its submitted language. Sign out and confirm the dashboard is protected.
+- Original logo, favicon, colors and fonts are in [brand/README.md](brand/README.md). Share the live URL and Git repository in the submission email. No signing or database secrets should be shared.
+
 ## Known limitations
 
 The public preview requires a configured production database before accepting enquiries. Review accepted enquiries in the protected bilingual admin dashboard. Public content and form interactions are available in Dutch and English. The demo has no email notifications or scheduled cleanup. CSV is generated in memory for this small challenge dataset; a much larger production dataset would need a streaming or background export. Offset pagination is deterministic within a request, but live inserts/deletions may shift rows across requests. Use authorized demo environments for enquiry tests.
 
 ## Brand and AI usage
 
-The [brand folder](brand/README.md) contains the original vector wordmark, favicon, palette and font names. The SVG uses outlined Manrope Variable glyphs and opens without an installed font. Codex assisted with the original implementation and verification. ChatGPT assisted with the admin workspace overlays, unit tests and integration test preparation. Runtime verification of the latest overlay must be recorded from actual local/CI and deployment results; the six admin unit tests passed in the patch environment, but full dependency installation/build and PostgreSQL/browser tests were not available there.
+The [brand folder](brand/README.md) contains the original vector wordmark, favicon, palette and font names. The SVG uses outlined Manrope Variable glyphs and opens without an installed font. Codex assisted with the original implementation and verification. ChatGPT assisted with the admin workspace overlays, unit tests and integration test preparation. Runtime verification of the latest overlay must be recorded from actual local/CI and deployment results; the seven admin unit tests passed in the final details patch environment, but full dependency installation/build and PostgreSQL/browser tests were not available there.
 
 ## Image
 
