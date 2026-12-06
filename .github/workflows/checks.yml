@@ -13,6 +13,8 @@ jobs:
       DATABASE_URL: postgresql://huurbaken_test:ci_only@127.0.0.1:5432/huurbaken_test
       TEST_DATABASE_URL: postgresql://huurbaken_test:ci_only@127.0.0.1:5432/huurbaken_test
       ENQUIRY_RATE_LIMIT_SECRET: ephemeral-ci-only-rate-limiter
+      REVIEWER_PASSWORD: ci-only-reviewer-password-not-for-deployment
+      REVIEWER_SESSION_SECRET: ci-only-session-secret-not-for-deployment-12345
       TEST_SITE_URL: http://127.0.0.1:3042
     services:
       postgres:
@@ -21,7 +23,7 @@ jobs:
           POSTGRES_USER: huurbaken_test
           POSTGRES_PASSWORD: ci_only
           POSTGRES_DB: huurbaken_test
-        ports: ["5432:5432"]
+        ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U huurbaken_test -d huurbaken_test"
           --health-interval 5s --health-timeout 5s --health-retries 10
@@ -37,6 +39,7 @@ jobs:
       - run: npm audit --audit-level=high
       - run: npm run build
       - run: npm run typecheck
+      - run: npm run test:reviewer:unit
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - name: PostgreSQL integration tests
@@ -47,7 +50,7 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for attempt in {1..20}; do
             if curl --silent --fail "$TEST_SITE_URL/nl" >/dev/null; then
-              npm run test:db
+              npm run test:db && npm run test:reviewer
               exit $?
             fi
             sleep 1

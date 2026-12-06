@@ -11,7 +11,9 @@
     "test": "npm run test:browser",
     "test:browser": "playwright test",
     "test:db": "node scripts/smoke-enquiries.mjs",
-    "db:cleanup": "node scripts/cleanup-enquiries.mjs"
+    "db:cleanup": "node scripts/cleanup-enquiries.mjs",
+    "test:reviewer:unit": "node --experimental-strip-types --test scripts/test-reviewer-unit.mjs",
+    "test:reviewer": "node scripts/smoke-reviewer.mjs"
   },
   "repository": {
     "type": "git",
