@@ -3,6 +3,7 @@ import { z } from "zod";
 export const propertyTypes = ["apartment", "house", "building", "other"] as const;
 
 export const enquirySchema = z.object({
+  requestId: z.uuid().optional(),
   locale: z.enum(["nl", "en"]),
   name: z.string().trim().min(2).max(100),
   email: z.union([z.literal(""), z.email().max(254)]),
