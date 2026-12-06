@@ -1,13 +1,30 @@
 import { Pool } from "pg";
 import type { Enquiry } from "@/lib/enquiry";
+import { supabaseCa } from "./supabase-ca";
 
 let pool: Pool | undefined;
 
+function connectionOptions() {
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) throw new Error("Missing database connection.");
+
+  const endpoint = new URL(connectionString);
+  if (!endpoint.hostname.endsWith(".pooler.supabase.com")) return { connectionString };
+
+  // node-postgres lets URI SSL options override the explicit TLS configuration.
+  for (const option of ["ssl", "sslmode", "sslcert", "sslkey", "sslrootcert"]) {
+    endpoint.searchParams.delete(option);
+  }
+  return {
+    connectionString: endpoint.href,
+    ssl: { ca: supabaseCa, rejectUnauthorized: true },
+  };
+}
+
 export async function saveEnquiry(enquiry: Enquiry & { requestId: string }, clientKey: string) {
-  if (!process.env.DATABASE_URL) throw new Error("Missing database connection.");
   if (!pool) {
     pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      ...connectionOptions(),
       max: 3,
       idleTimeoutMillis: 5000,
       connectionTimeoutMillis: 7000,

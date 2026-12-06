@@ -34,6 +34,7 @@ For the database smoke test, use an empty local database whose name ends in `_te
 
 1. Connect the GitHub main branch and provision a dedicated Supabase PostgreSQL project. Keep the Supabase Data API disabled and enable RLS on the enquiry table.
 2. Set the Supabase Transaction pooler URI as the server-only `DATABASE_URL` in Vercel. Also set `ENQUIRY_RATE_LIMIT_SECRET` as a server secret. Use `SITE_URL` only to override the canonical deployment origin.
+   The server verifies the TLS certificate of Supabase pooler connections using the bundled public Supabase CA.
 3. Apply all three migrations in order in the Supabase SQL Editor, or run `npm run db:migrate` against the target demo database using the Session pooler URI. Deploy or redeploy after configuring the environment.
 4. Confirm both public routes, canonical URLs, hreflang, sitemap and robots. Verify a fictional enquiry in each language in an authorized demo environment.
 
