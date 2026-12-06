@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Brand } from "@/components/brand";
@@ -46,7 +45,10 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             <p className="hero-note">{copy.heroNote}</p>
           </div>
           <figure className="hero-image">
-            <Image src="/images/leipzig.webp" alt={copy.imageAlt} fill loading="eager" fetchPriority="high" quality={65} sizes="(max-width: 760px) 90vw, (max-width: 1280px) 46vw, 620px" />
+            <img src="/images/leipzig-v1-768.webp"
+              srcSet="/images/leipzig-v1-480.webp 480w, /images/leipzig-v1-768.webp 768w, /images/leipzig-v1-1120.webp 1120w"
+              sizes="(max-width: 760px) 90vw, (max-width: 1280px) 46vw, 620px"
+              width={768} height={512} alt={copy.imageAlt} fetchPriority="high" />
             <figcaption>{copy.imageCaption}</figcaption>
           </figure>
         </section>

@@ -27,7 +27,7 @@ The form uses the same validation on the client and server. Retries reuse a requ
 
 ## Image
 
-The illustrative streetscape at `public/images/leipzig.webp` was generated for this demo using the built-in ImageGen tool. It depicts a fictional Leipzig-style street.
+The illustrative streetscape at `public/images/leipzig.webp` was generated for this demo using the built-in ImageGen tool. It depicts a fictional Leipzig-style street. The hero uses pre-generated 480, 768 and 1120 px WebP variants chosen by the browser.
 
 <details>
 <summary>Generation prompt</summary>
