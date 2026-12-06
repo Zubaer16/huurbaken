@@ -90,7 +90,8 @@ export const content = {
     contactTitle: 'Let’s talk about your property.',
     contactIntro:
       'Tell us where it is and how to reach you. We’ll use those details to follow up on your enquiry.',
-    dataNotice: 'Please use test data only.',
+    dataNotice:
+      'Please share only the information needed for your enquiry. Do not include personal information about tenants.',
     form: {
       name: 'Full name',
       email: 'Email',
@@ -130,7 +131,7 @@ export const content = {
     footer: 'Direct buyer of rented property in Germany.',
     privacyTitle: 'Privacy',
     privacy:
-      'Huurbaken focuses on the acquisition of rented property in Germany. Submitted details are stored and can be viewed and exported by authorized administrators. Please use test data only and do not include real contact details, addresses or tenant information. A technical identifier limits repeated submissions. Enquiries are eligible for deletion after seven days.',
+      'We store the information you submit to assess your property enquiry and contact you about it. Authorized administrators can access and export enquiries for this purpose. To prevent misuse, we use a technical identifier derived from your IP address to limit repeated submissions. Enquiries are eligible for deletion after seven days; deletion is not automatic. Backup copies may be retained for longer.',
   },
   nl: {
     title: 'Verkoop uw verhuurde woning rechtstreeks',
@@ -219,7 +220,8 @@ export const content = {
     contactTitle: 'Laten we praten over uw pand.',
     contactIntro:
       'Vertel ons waar het pand staat en hoe we u kunnen bereiken. Met die gegevens kunnen we reageren op uw aanvraag.',
-    dataNotice: 'Gebruik alleen testgegevens.',
+    dataNotice:
+      'Deel alleen de informatie die nodig is voor uw aanvraag. Vermeld geen persoonsgegevens van huurders.',
     form: {
       name: 'Volledige naam',
       email: 'E-mailadres',
@@ -259,7 +261,7 @@ export const content = {
     footer: 'Directe koper van verhuurd vastgoed in Duitsland.',
     privacyTitle: 'Privacy',
     privacy:
-      'Huurbaken richt zich op de aankoop van verhuurd vastgoed in Duitsland. Ingezonden gegevens worden opgeslagen en kunnen door bevoegde beheerders worden bekeken en geëxporteerd. Gebruik alleen testgegevens en vermeld geen echte contactgegevens, adressen of informatie over huurders. Een technische identificatie beperkt herhaalde inzendingen. Aanvragen kunnen na zeven dagen worden verwijderd.',
+      'Wij slaan de gegevens die u verstrekt op om uw vastgoedaanvraag te beoordelen en hierover contact met u op te nemen. Bevoegde beheerders kunnen aanvragen voor dit doel inzien en exporteren. Om misbruik te voorkomen, beperken we herhaalde inzendingen met een technische identificatiecode die is afgeleid van uw IP-adres. Aanvragen komen na zeven dagen in aanmerking voor verwijdering; dit gebeurt niet automatisch. Back-ups kunnen langer worden bewaard.',
   },
 }
 
