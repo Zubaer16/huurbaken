@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 238 52">
+  <title>Huurbaken</title>
+  <rect x="5" y="5" width="42" height="42" rx="9" fill="#652c30"/>
+  <path d="M15 36V21l11-6 11 6v15M21 36V24m10 12V24M21 29h10" fill="none" stroke="#fffaf4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="57" y="36" fill="#652c30" font-family="Manrope, Arial, sans-serif" font-size="32" font-weight="750" letter-spacing="-1">Huurbaken</text>
+</svg>
