@@ -250,16 +250,30 @@ test('form stays disabled while the hydration scripts are blocked', async ({
   ).toBeDisabled()
 })
 
-test('reviewer routes protect data while signed out', async ({
+test('admin routes protect data and localize login while signed out', async ({
   page,
   request,
 }) => {
   await page.goto('/admin/enquiries')
-  await expect(page).toHaveURL(/\/admin\/login/)
+  await expect(page).toHaveURL(/\/admin\/en\/login/)
   await expect(
     page.getByRole('heading', { name: 'Sign in to view enquiries.' }),
   ).toBeVisible()
-  const csv = await request.get('/api/reviewer/export')
-  expect(csv.status()).toBe(401)
-  expect(csv.headers()['cache-control']).toContain('no-store')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await page.getByRole('link', { name: 'NL – Nederlands' }).click()
+  await expect(page).toHaveURL(/\/admin\/nl\/login/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'nl')
+  await expect(
+    page.getByRole('heading', { name: 'Log in om aanvragen te bekijken.' }),
+  ).toBeVisible()
+  await expect(page.getByLabel('Gebruikersnaam')).toBeVisible()
+  await expect(page.getByLabel('Wachtwoord')).toBeVisible()
+  await page.goto('/admin/nl/enquiries?page=2&size=50')
+  await expect(page).toHaveURL(/\/admin\/nl\/login/)
+  for (const locale of ['en', 'nl']) {
+    const csv = await request.get(`/api/admin/export?locale=${locale}`)
+    expect(csv.status()).toBe(401)
+    expect(csv.headers()['cache-control']).toContain('no-store')
+  }
+  expect((await request.get('/api/reviewer/export')).status()).toBe(404)
 })

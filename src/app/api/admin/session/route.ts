@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { adminHref, parseAdminLocale } from '@/lib/admin'
 import { readBody } from '@/server/http/body'
-import { allowLoginAttempt } from '@/server/reviewer/repository'
+import { allowLoginAttempt } from '@/server/admin/repository'
 import {
-  newReviewerSession,
-  reviewerClientKey,
-  reviewerConfigured,
-  reviewerCookie,
+  newAdminSession,
+  adminClientKey,
+  adminConfigured,
+  adminCookie,
   sameOrigin,
   sessionSeconds,
   validCredentials,
-} from '@/server/reviewer/session'
+} from '@/server/admin/session'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -52,6 +53,9 @@ export async function POST(request: NextRequest) {
   } catch {
     return new Response('Invalid request', { status: 400, headers: noStore })
   }
+  const locale = parseAdminLocale(form.get('locale'))
+  const loginPath = (error?: string) =>
+    adminHref(locale, 'login', error ? { error } : undefined)
   const options = {
     httpOnly: true,
     sameSite: 'strict' as const,
@@ -59,16 +63,16 @@ export async function POST(request: NextRequest) {
     path: '/',
   }
   if (form.get('action') === 'logout') {
-    const response = redirect('/admin/login')
-    response.cookies.set(reviewerCookie, '', { ...options, maxAge: 0 })
+    const response = redirect(loginPath())
+    response.cookies.set(adminCookie, '', { ...options, maxAge: 0 })
     return response
   }
   if (form.get('action') !== 'login')
     return new Response('Invalid request', { status: 400, headers: noStore })
-  if (!reviewerConfigured()) return redirect('/admin/login?error=unavailable')
+  if (!adminConfigured()) return redirect(loginPath('unavailable'))
   try {
-    if (!(await allowLoginAttempt(reviewerClientKey(request))))
-      return redirect('/admin/login?error=limited')
+    if (!(await allowLoginAttempt(adminClientKey(request))))
+      return redirect(loginPath('limited'))
     const username = form.get('username') ?? ''
     const password = form.get('password') ?? ''
     if (
@@ -76,16 +80,16 @@ export async function POST(request: NextRequest) {
       password.length > 256 ||
       !validCredentials(username, password)
     ) {
-      return redirect('/admin/login?error=invalid')
+      return redirect(loginPath('invalid'))
     }
-    const response = redirect('/admin/enquiries')
-    response.cookies.set(reviewerCookie, newReviewerSession(), {
+    const response = redirect(adminHref(locale, 'enquiries'))
+    response.cookies.set(adminCookie, newAdminSession(), {
       ...options,
       maxAge: sessionSeconds,
     })
     return response
   } catch {
-    console.error('Huurbaken reviewer sign-in unavailable.')
-    return redirect('/admin/login?error=unavailable')
+    console.error('Huurbaken admin sign-in unavailable.')
+    return redirect(loginPath('unavailable'))
   }
 }

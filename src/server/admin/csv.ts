@@ -1,5 +1,5 @@
-import type { ReviewRow } from './repository'
-
+import type { EnquiryRow } from './repository'
+import type { adminCopy } from '../../lib/admin'
 // Quote every field, escape quotes, and prevent spreadsheet formula execution
 // (including whitespace/control prefixes). No raw HTML or spreadsheet formula.
 export function csvCell(value: string | null) {
@@ -12,27 +12,22 @@ export function csvCell(value: string | null) {
   return `"${safe.replace(/"/g, '""')}"`
 }
 
-export function reviewCsv(rows: ReviewRow[]) {
-  const header = [
-    'Name',
-    'Email',
-    'Phone',
-    'Town or postcode',
-    'Property type',
-    'Language',
-    'Submitted at (UTC)',
-  ]
+export function adminCsv(
+  rows: EnquiryRow[],
+  copy: (typeof adminCopy)[keyof typeof adminCopy],
+) {
   const records = rows.map((row) => [
     row.name,
     row.email,
     row.phone,
     row.location,
-    row.property_type,
-    row.locale,
+    copy.types[row.property_type as keyof typeof copy.types] ??
+      row.property_type,
+    copy.languages[row.locale],
     row.created_at.toISOString(),
   ])
   return (
-    [header, ...records]
+    [copy.headers, ...records]
       .map((record) => record.map(csvCell).join(','))
       .join('\r\n') + '\r\n'
   )

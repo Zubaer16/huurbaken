@@ -22,9 +22,12 @@ try {
     const result = await client.query(`DELETE FROM enquiries WHERE ${expired}`)
     console.log(`Deleted ${result.rowCount} expired demo enquiries.`)
     const login = await client.query(
+      "DELETE FROM admin_login_limits WHERE window_start < now() - interval '7 days'",
+    )
+    console.log(`Deleted ${login.rowCount} expired admin login counters.`)
+    await client.query(
       "DELETE FROM reviewer_login_limits WHERE window_start < now() - interval '7 days'",
     )
-    console.log(`Deleted ${login.rowCount} expired reviewer login counters.`)
   } else {
     const { rows } = await client.query(
       `SELECT count(*) AS count FROM enquiries WHERE ${expired}`,
@@ -33,9 +36,9 @@ try {
       `Dry run: ${rows[0].count} demo enquiries older than 7 days. Use --apply to delete them.`,
     )
     const login = await client.query(
-      "SELECT count(*) AS count FROM reviewer_login_limits WHERE window_start < now() - interval '7 days'",
+      "SELECT count(*) AS count FROM admin_login_limits WHERE window_start < now() - interval '7 days'",
     )
-    console.log(`${login.rows[0].count} expired reviewer login counters.`)
+    console.log(`${login.rows[0].count} expired admin login counters.`)
   }
 } finally {
   await client.end()

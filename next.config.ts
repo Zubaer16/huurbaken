@@ -28,7 +28,7 @@ const config: NextConfig = {
         ],
       },
       {
-        source: '/api/reviewer/:path*',
+        source: '/api/admin/:path*',
         headers: [
           { key: 'Cache-Control', value: 'private, no-store, max-age=0' },
           { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
@@ -39,7 +39,26 @@ const config: NextConfig = {
   async redirects() {
     return [
       { source: '/', destination: '/nl', permanent: false },
-      { source: '/admin', destination: '/admin/enquiries', permanent: false },
+      {
+        source: '/admin',
+        destination: '/admin/en/enquiries',
+        permanent: false,
+      },
+      {
+        source: '/admin/enquiries',
+        destination: '/admin/en/enquiries',
+        permanent: false,
+      },
+      {
+        source: '/admin/login',
+        destination: '/admin/en/login',
+        permanent: false,
+      },
+      {
+        source: '/admin/:locale(en|nl)',
+        destination: '/admin/:locale/enquiries',
+        permanent: false,
+      },
     ]
   },
 }

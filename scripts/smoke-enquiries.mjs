@@ -156,7 +156,7 @@ try {
     ).rowCount,
     4,
   )
-  // Leave the dedicated test database empty for the reviewer suite.
+  // Leave the dedicated test database empty for the admin suite.
   await client.query(
     'DELETE FROM enquiries WHERE request_id = ANY($1::uuid[])',
     [ids],
