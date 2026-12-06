@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { FormEvent } from 'react'
-import { reviewFixture } from '@/lib/review-fixture'
-import { useReviewMode } from './review-mode'
 import type { FormContent, Locale } from '@/lib/content'
 
 type Field = keyof FormContent['errors']
@@ -15,34 +13,10 @@ type Status =
   | 'unavailable'
   | 'limited'
   | 'conflict'
-  | 'review_auth'
-  | 'review_fixture'
 
 const subscribe = () => () => {}
 const hydratedSnapshot = () => true
 const serverSnapshot = () => false
-const reviewCopy = {
-  en: {
-    title: 'Reviewer test mode',
-    hint: 'Fill the approved fictional sample, then choose a property type. Do not enter real details. Sign in first.',
-    fill: 'Fill fictional sample',
-    back: 'Return to reviewer dashboard',
-    review_auth:
-      'Sign in to the reviewer workspace before sending this sample.',
-    review_fixture:
-      'Use the approved fictional sample. Only the property type may be changed.',
-  },
-  nl: {
-    title: 'Testmodus voor reviewers',
-    hint: 'Vul het goedgekeurde fictieve voorbeeld in en kies een type pand. Gebruik geen echte gegevens. Log eerst in.',
-    fill: 'Vul fictief voorbeeld in',
-    back: 'Terug naar het reviewdashboard',
-    review_auth:
-      'Log in bij het reviewdashboard voordat u dit voorbeeld verstuurt.',
-    review_fixture:
-      'Gebruik het goedgekeurde fictieve voorbeeld. Alleen het type pand mag worden gewijzigd.',
-  },
-} as const
 const inputOrder = [
   'name',
   'location',
@@ -64,8 +38,6 @@ export function EnquiryForm({
     hydratedSnapshot,
     serverSnapshot,
   )
-  const reviewMode = useReviewMode()
-  const review = reviewCopy[locale]
   const [status, setStatus] = useState<Status>('idle')
   const [invalidFields, setInvalidFields] = useState<string[]>([])
   const formRef = useRef<HTMLFormElement>(null)
@@ -105,25 +77,6 @@ export function EnquiryForm({
     }
   }
 
-  function fillSample() {
-    if (submitting.current || !formRef.current) return
-    for (const [name, value] of Object.entries(reviewFixture)) {
-      const field = formRef.current.elements.namedItem(name)
-      if (
-        field instanceof HTMLInputElement ||
-        field instanceof HTMLTextAreaElement
-      )
-        field.value = value
-    }
-    const property = formRef.current.elements.namedItem('propertyType')
-    if (property instanceof HTMLSelectElement) {
-      if (!property.value) property.value = 'building'
-      property.focus()
-    }
-    setInvalidFields([])
-    setStatus('idle')
-  }
-
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!hydrated || submitting.current) return
@@ -151,21 +104,18 @@ export function EnquiryForm({
         return
       }
 
-      const fingerprint = JSON.stringify([reviewMode, data.data])
+      const fingerprint = JSON.stringify(data.data)
       const requestId =
         attempt.current?.fingerprint === fingerprint
           ? attempt.current.id
           : crypto.randomUUID()
       attempt.current = { fingerprint, id: requestId }
-      const response = await fetch(
-        reviewMode ? '/api/enquiries?review=1' : '/api/enquiries',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...data.data, requestId }),
-          signal: AbortSignal.timeout(15_000),
-        },
-      )
+      const response = await fetch('/api/enquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...data.data, requestId }),
+        signal: AbortSignal.timeout(15_000),
+      })
       if (response.ok) {
         attempt.current = null
         form.reset()
@@ -174,11 +124,6 @@ export function EnquiryForm({
         const result = (await response.json()) as { fields?: string[] }
         setInvalidFields(result.fields ?? [])
         setStatus('invalid')
-      } else if (
-        reviewMode &&
-        (response.status === 401 || response.status === 422)
-      ) {
-        setStatus(response.status === 401 ? 'review_auth' : 'review_fixture')
       } else if (response.status === 409) {
         attempt.current = null
         setStatus('conflict')
@@ -194,14 +139,12 @@ export function EnquiryForm({
 
   const requiredMark = <span aria-hidden="true"> *</span>
   const feedback =
-    status === 'review_auth' || status === 'review_fixture'
-      ? review[status]
-      : status === 'invalid' ||
-          status === 'unavailable' ||
-          status === 'limited' ||
-          status === 'conflict'
-        ? copy[status]
-        : null
+    status === 'invalid' ||
+    status === 'unavailable' ||
+    status === 'limited' ||
+    status === 'conflict'
+      ? copy[status]
+      : null
 
   return (
     <form
@@ -215,23 +158,6 @@ export function EnquiryForm({
       <noscript>
         <p className="form-no-script">{copy.noScript}</p>
       </noscript>
-      {reviewMode && (
-        <div className="review-form-note">
-          <strong>{review.title}</strong>
-          <p>{review.hint}</p>
-          <button
-            className="button header-cta"
-            type="button"
-            onClick={fillSample}
-            disabled={pending}
-          >
-            {review.fill}
-          </button>
-          <a className="text-link" href="/admin/enquiries">
-            {review.back}
-          </a>
-        </div>
-      )}
       <fieldset
         className="form-grid"
         disabled={!hydrated || pending}

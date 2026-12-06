@@ -1,11 +1,5 @@
 import type { NextRequest } from 'next/server'
 import { readBody } from '@/server/http/body'
-import { isReviewFixture } from '@/lib/review-fixture'
-import {
-  reviewerSession,
-  reviewerCookie,
-  sameOrigin,
-} from '@/server/reviewer/session'
 import { createHmac, randomUUID } from 'node:crypto'
 import { enquirySchema } from '@/lib/enquiry'
 import { saveEnquiry } from '@/server/enquiries/repository'
@@ -33,15 +27,6 @@ export async function POST(request: NextRequest) {
   if (Number(request.headers.get('content-length')) > maxBodyBytes)
     return json({ error: 'too_large' }, 413)
 
-  const isReview = request.nextUrl.searchParams.get('review') === '1'
-  if (
-    isReview &&
-    (!sameOrigin(request) ||
-      !reviewerSession(request.cookies.get(reviewerCookie)?.value))
-  ) {
-    return json({ error: 'review_auth' }, 401)
-  }
-
   let payload: unknown
   try {
     const raw = await readBody(request, maxBodyBytes)
@@ -62,9 +47,6 @@ export async function POST(request: NextRequest) {
   }
   if (result.data.website) return json({ error: 'invalid' }, 400)
 
-  if (isReview && !isReviewFixture(result.data))
-    return json({ error: 'review_fixture' }, 422)
-
   try {
     const secret = process.env.ENQUIRY_RATE_LIMIT_SECRET
     if (!secret) throw new Error('Missing enquiry rate limit secret.')
@@ -78,7 +60,6 @@ export async function POST(request: NextRequest) {
     const outcome = await saveEnquiry(
       { ...result.data, requestId: result.data.requestId ?? randomUUID() },
       clientKey,
-      isReview,
     )
     if (outcome === 'limited')
       return json({ error: 'limited' }, 429, { 'Retry-After': '900' })

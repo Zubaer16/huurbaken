@@ -61,16 +61,14 @@
   gap: 1.5rem;
 }
 .review-heading,
-.review-list-heading,
-.review-workflow {
+.review-list-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 1rem;
 }
-.review-heading > div,
-.review-workflow > div:first-child {
+.review-heading > div {
   flex: 1 1 24rem;
   min-width: 0;
 }
@@ -85,9 +83,6 @@
   font-size: 0.9rem;
   color: var(--muted);
   margin-top: 0.35rem;
-}
-.review-workflow {
-  background: var(--surface);
 }
 .review-actions {
   display: flex;

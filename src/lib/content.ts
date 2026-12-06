@@ -66,7 +66,7 @@ export const content = {
     footer: "Direct buyer of rented property in Germany.",
     fictional: "Huurbaken is a fictional company.",
     privacyTitle: "Demo data and privacy",
-    privacy: "This demo stores the fictional details you submit to demonstrate the enquiry workflow. Please leave out real contact details, addresses and tenant information. We use a technical identifier to limit repeated submissions. Demo enquiries are eligible for deletion after seven days.",
+    privacy: "This demo stores the fictional details you submit to demonstrate the enquiry workflow. Authorized reviewers can view and export these submissions. Please leave out real contact details, addresses and tenant information. We use a technical identifier to limit repeated submissions. Demo enquiries are eligible for deletion after seven days.",
   },
   nl: {
     title: "Verkoop uw verhuurde woning rechtstreeks",
@@ -128,7 +128,7 @@ export const content = {
     footer: "Directe koper van verhuurd vastgoed in Duitsland.",
     fictional: "Huurbaken is een fictief bedrijf.",
     privacyTitle: "Demogegevens en privacy",
-    privacy: "Deze demo slaat fictieve inzendingen op om te laten zien hoe een aanvraag wordt verwerkt. Gebruik geen echte contactgegevens, adressen of informatie over huurders. Een technische identificatie beperkt herhaalde inzendingen. Demoaanvragen worden vanaf zeven dagen oud verwijderd bij de eerstvolgende opschoning.",
+    privacy: "Deze demo slaat fictieve inzendingen op om te laten zien hoe een aanvraag wordt verwerkt. Bevoegde reviewers kunnen deze inzendingen bekijken en exporteren. Gebruik geen echte contactgegevens, adressen of informatie over huurders. Een technische identificatie beperkt herhaalde inzendingen. Demoaanvragen worden vanaf zeven dagen oud verwijderd bij de eerstvolgende opschoning.",
   },
 };
 

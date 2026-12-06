@@ -10,7 +10,6 @@ import {
   sessionSeconds,
 } from '../src/server/reviewer/session.ts'
 import { csvCell, reviewCsv } from '../src/server/reviewer/csv.ts'
-import { isReviewFixture, reviewFixture } from '../src/lib/review-fixture.ts'
 import { readBody } from '../src/server/http/body.ts'
 
 const password = randomBytes(24).toString('hex')
@@ -70,15 +69,6 @@ test('origin checks reject cross-site, sibling origin and missing origin', () =>
     false,
   )
   assert.equal(sameOrigin(request()), false)
-})
-
-test('only approved synthetic fields qualify for the review list', () => {
-  assert.equal(isReviewFixture(reviewFixture), true)
-  for (const key of Object.keys(reviewFixture))
-    assert.equal(
-      isReviewFixture({ ...reviewFixture, [key]: 'unapproved' }),
-      false,
-    )
 })
 
 test('CSV quoting and formula neutralization', () => {

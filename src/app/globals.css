@@ -449,9 +449,7 @@
 .form-feedback[data-state='invalid'],
 .form-feedback[data-state='unavailable'],
 .form-feedback[data-state='limited'],
-.form-feedback[data-state='conflict'],
-.form-feedback[data-state='review_auth'],
-.form-feedback[data-state='review_fixture'] {
+.form-feedback[data-state='conflict'] {
   color: #922937;
 }
 .field-error {
@@ -681,28 +679,4 @@
     width: 2rem;
     height: 2rem;
   }
-}
-
-/* Only rendered on an explicit reviewer test link; public layout is unchanged. */
-.review-form-note {
-  display: grid;
-  gap: 0.6rem;
-  margin-bottom: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--line);
-  border-radius: 0.4rem;
-  background: var(--surface);
-  color: var(--ink);
-}
-.review-form-note p {
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-.review-form-note .button {
-  justify-self: start;
-  width: auto;
-  margin-top: 0;
-}
-.review-form-note .text-link {
-  font-size: 0.85rem;
 }

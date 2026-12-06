@@ -15,11 +15,11 @@ The server accepts UTF-8 JSON up to 8 KiB. Client-side validation provides local
 The English-language reviewer workspace lives at `/admin/enquiries`. The public Dutch and English routes remain prerendered; the protected workspace is rendered per request. The account is dedicated to the demo, not a full administrator or an operator account.
 
 1. Sign in as `reviewer` using the dedicated password supplied privately by the operator.
-2. Choose **Test Dutch form** or **Test English form**. The explicit `?review=1` mode preserves the regular public enquiry form and API. Click **Fill fictional sample**, choose a property type, then submit. The other fields must match the approved synthetic sample exactly. The server rejects changed sample fields or unauthenticated review-mode submissions.
-3. Return to the workspace after the localized success message. The stored row appears newest first; **Download CSV** exports the same newest 200 eligible review records, within seven days. Each read is current, so concurrent submissions or cleanup may change the list between viewing and downloading. There are no pre-seeded rows by default.
-4. Sign out when finished. The reviewer cannot edit or delete records. Ordinary public submissions (including identical-looking sample text) are private and never shown in the workspace. The review marker is derived on the server after authentication and validated against a database constraint. Existing rows remain private after migration. Only the selected property type and language may differ in review mode; use the regular public form for unrestricted fictional testing.
+2. Open the public Dutch or English website and submit the normal enquiry form using fictional details. The form can be used while signed out.
+3. Open or refresh the workspace after the success message. It shows the latest 200 live submissions within seven days, newest first, including existing submissions in that window. **Download CSV** uses the same query. Each read is current, so concurrent submissions or cleanup may change the list between viewing and downloading.
+4. Sign out when finished. The account provides read-only access to the list and CSV export.
 
-The reviewer session uses an eight-hour HMAC-signed, HTTP-only, SameSite=Strict, host-only cookie (Secure on Vercel/HTTPS). Sign-out clears the browser cookie; there is no server-side session revocation list, so rotating either reviewer secret invalidates outstanding sessions. The shared demo account is intended for trusted reviewers; it is not a per-person identity system. Sign-in attempts are limited to six per client per fixed 15-minute window by PostgreSQL, and the normal enquiry rate limit remains shared across public and reviewer submissions. Authentication and export enforce authorization on the server; protected responses are dynamic and no-store. CSV values are quoted, escaped and formula-neutralized. The workspace does not expose the database console, credentials, arbitrary public rows, or mutation endpoints.
+The reviewer session uses an eight-hour HMAC-signed, HTTP-only, SameSite=Strict, host-only cookie (Secure on Vercel/HTTPS). Sign-out clears the browser cookie; there is no server-side session revocation list, so rotating either reviewer secret invalidates outstanding sessions. The shared demo account is intended for trusted reviewers; it is not a per-person identity system. Sign-in attempts are limited to six per client per fixed 15-minute window by PostgreSQL, and the normal enquiry rate limit remains shared across enquiries. Authentication and export enforce authorization on the server; protected responses are dynamic and no-store. CSV values are quoted, escaped and formula-neutralized. The workspace does not expose the database console, credentials or mutation endpoints.
 
 ### Reviewer configuration
 
@@ -40,8 +40,8 @@ Set `REVIEWER_PASSWORD` (a distinct random password, at least 24 characters) and
 | `npm audit`                                       | Package advisories reported by the npm registry                                                                                     |
 | `npx playwright install chromium` then `npm test` | Chromium tests against the production build on port 3041                                                                            |
 | `npm run test:db`                                 | HTTP methods, body-size limits, validation, concurrency, idempotency, rate limits, persistence and retention                        |
-| `npm run test:reviewer:unit`                      | Token integrity, expiry, secret rotation, same-origin checks, fixture validation, CSV and stream bounds (Node 22.6+ type stripping) |
-| `npm run test:reviewer`                           | Real Chromium + PostgreSQL reviewer flow: sign-in, NL/EN persistence, isolation, CSV, sign-out, throttling                          |
+| `npm run test:reviewer:unit`                      | Token integrity, expiry, secret rotation, same-origin checks, CSV and stream bounds (Node 22.6+ type stripping) |
+| `npm run test:reviewer`                           | Real Chromium + PostgreSQL reviewer flow: sign-in, NL/EN persistence, auth boundaries, CSV, sign-out, throttling                          |
 
 Run `npm run build` before the browser tests. The browser suite intercepts the enquiry responses, so it runs without a database or writes to the public site. It covers keyboard navigation, localized form states and the responsive matrix at 320, 390, 768, 1024, 1440 and 1920 px in both languages.
 
@@ -67,7 +67,7 @@ Collect fictional data only. Maintain a seven-day cleanup threshold. The operato
 
 ## Known limitations
 
-The public preview requires a configured production database before accepting enquiries. Review accepted enquiries in Supabase Table Editor or SQL Editor. The demo has no email notification, general-purpose admin dashboard or scheduled cleanup. The optional reviewer workspace deliberately shows only controlled fictional records. The protected workspace is English; all public content, form interactions and reviewer-mode instructions on public pages are Dutch and English. Use authorized demo environments for enquiry tests.
+The public preview requires a configured production database before accepting enquiries. Review accepted enquiries in the protected English-language workspace. Public content and form interactions are available in Dutch and English. The demo has no email notifications or scheduled cleanup. Use authorized demo environments for enquiry tests.
 
 ## Brand and AI usage
 

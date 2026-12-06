@@ -35,10 +35,7 @@ export default async function ReviewerEnquiries() {
         <div>
           <p className="eyebrow">READ-ONLY REVIEW</p>
           <h1>Property enquiries.</h1>
-          <p>
-            Inspect saved fictional enquiries and verify the complete public
-            form workflow.
-          </p>
+          <p>View enquiries submitted through the public website.</p>
         </div>
         <form method="post" action="/api/reviewer/session">
           <input type="hidden" name="action" value="logout" />
@@ -48,33 +45,12 @@ export default async function ReviewerEnquiries() {
         </form>
       </div>
       <section
-        className="review-panel review-workflow"
-        aria-labelledby="review-workflow-title"
-      >
-        <div>
-          <h2 id="review-workflow-title">Try a fictional enquiry</h2>
-          <p>
-            Open either language, fill the approved sample, choose a property
-            type, and submit. Return here to see the saved row. Ordinary public
-            submissions are never shown in this shared workspace.
-          </p>
-        </div>
-        <div className="review-actions">
-          <a className="button button-primary" href="/nl?review=1#enquiry">
-            Test Dutch form
-          </a>
-          <a className="button header-cta" href="/en?review=1#enquiry">
-            Test English form
-          </a>
-        </div>
-      </section>
-      <section
         className="review-panel review-list"
         aria-labelledby="review-list-title"
       >
         <div className="review-list-heading">
           <div>
-            <h2 id="review-list-title">Saved review enquiries</h2>
+            <h2 id="review-list-title">Saved enquiries</h2>
             <p>
               {rows === null
                 ? 'Database temporarily unavailable.'
@@ -98,22 +74,18 @@ export default async function ReviewerEnquiries() {
           </p>
         ) : rows.length === 0 ? (
           <div className="review-empty">
-            <h3>No review enquiries yet.</h3>
-            <p>
-              Submit the approved fictional sample in Dutch or English to create
-              the first record.
-            </p>
+            <h3>No enquiries yet.</h3>
           </div>
         ) : (
           <div
             className="review-table-scroll"
             role="region"
-            aria-label="Saved review enquiries table"
+            aria-label="Saved enquiries table"
             tabIndex={0}
           >
             <table className="review-table">
               <caption className="sr-only">
-                Controlled fictional enquiries, ordered newest first
+                Enquiries ordered newest first
               </caption>
               <thead>
                 <tr>
@@ -160,8 +132,7 @@ export default async function ReviewerEnquiries() {
         )}
       </section>
       <p className="review-footnote">
-        The review account can only read and export the controlled sample
-        dataset. No editing, deletion, or database console access is provided.
+        The review account has read-only access to the enquiry list and CSV export.
       </p>
     </main>
   )

@@ -262,16 +262,4 @@ test('reviewer routes protect data while signed out', async ({
   const csv = await request.get('/api/reviewer/export')
   expect(csv.status()).toBe(401)
   expect(csv.headers()['cache-control']).toContain('no-store')
-  await page.goto('/nl?review=1#enquiry')
-  await expect(
-    page.getByRole('button', { name: 'Vul fictief voorbeeld in' }),
-  ).toBeVisible()
-  await page.getByRole('link', { name: 'EN – English' }).click()
-  await expect(page).toHaveURL(/\/en\?review=1#enquiry/)
-  await page.getByRole('button', { name: 'Fill fictional sample' }).click()
-  await expect(page.locator('#email')).toHaveValue('owner@example.com')
-  await page.getByRole('button', { name: 'Send enquiry' }).click()
-  await expect(page.locator('#enquiry').getByRole('alert')).toHaveText(
-    'Sign in to the reviewer workspace before sending this sample.',
-  )
 })

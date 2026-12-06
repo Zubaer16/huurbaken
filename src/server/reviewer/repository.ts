@@ -17,13 +17,11 @@ export type ReviewRow = {
   property_type: string
 }
 
-// Shared by HTML and CSV. Never select arbitrary public submissions, even if
-// they contain identical synthetic text. The DB constraint is a second guard.
+// Both authenticated views use the same live enquiry list.
 export async function listReviewEnquiries() {
   const query: TimedQuery = {
     text: `SELECT id, created_at, locale, name, email, phone, location, property_type
-           FROM enquiries WHERE is_review = true
-           AND created_at >= now() - interval '7 days'
+           FROM enquiries WHERE created_at >= now() - interval '7 days'
            ORDER BY created_at DESC, id DESC LIMIT $1`,
     values: [reviewLimit],
     query_timeout: 7000,
