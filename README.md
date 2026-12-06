@@ -32,9 +32,9 @@ For the database smoke test, use an empty local database whose name ends in `_te
 
 ## Vercel deployment
 
-1. Connect the GitHub main branch and provision a demo-only Neon database.
-2. Set `DATABASE_URL` and `ENQUIRY_RATE_LIMIT_SECRET` as server secrets on Vercel. Use `SITE_URL` only to override the canonical deployment origin.
-3. Apply all migrations with `npm run db:migrate` against the target demo database, then deploy or redeploy.
+1. Connect the GitHub main branch and provision a dedicated Supabase PostgreSQL project. Keep the Supabase Data API disabled and enable RLS on the enquiry table.
+2. Set the Supabase Transaction pooler URI as the server-only `DATABASE_URL` in Vercel. Also set `ENQUIRY_RATE_LIMIT_SECRET` as a server secret. Use `SITE_URL` only to override the canonical deployment origin.
+3. Apply all three migrations in order in the Supabase SQL Editor, or run `npm run db:migrate` against the target demo database using the Session pooler URI. Deploy or redeploy after configuring the environment.
 4. Confirm both public routes, canonical URLs, hreflang, sitemap and robots. Verify a fictional enquiry in each language in an authorized demo environment.
 
 The Content Security Policy restricts base URLs, plug-ins, framing and form destinations. It preserves static rendering and Next.js hydration. A strict `script-src` policy is deferred because static pages use inline bootstrap scripts, while a per-request nonce requires dynamic rendering. Evaluate build-time hashes or a supported stricter CSP if requirements expand. The app also sends `nosniff`, `DENY` framing, referrer and permissions headers. [Next.js CSP guide](https://nextjs.org/docs/app/guides/content-security-policy)
@@ -49,7 +49,7 @@ Collect fictional data only. Maintain a seven-day cleanup threshold. The operato
 
 ## Known limitations
 
-The public preview requires a configured production database before accepting enquiries. Review accepted enquiries in the database console. The demo has no email notification or admin dashboard. Use authorized demo environments for enquiry tests.
+The public preview requires a configured production database before accepting enquiries. Review accepted enquiries in Supabase Table Editor or SQL Editor. The demo has no email notification or admin dashboard. Use authorized demo environments for enquiry tests.
 
 ## Brand and AI usage
 
