@@ -1,17 +1,33 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { FormEvent } from "react";
 import type { FormContent, Locale } from "@/lib/content";
 
 type Field = keyof FormContent["errors"];
-type Status = "idle" | "sending" | "success" | "invalid" | "unavailable" | "limited";
+type Status = "idle" | "sending" | "success" | "invalid" | "unavailable" | "limited" | "conflict";
+
+const subscribe = () => () => {};
+const hydratedSnapshot = () => true;
+const serverSnapshot = () => false;
+const inputOrder = ["name", "location", "email", "phone", "propertyType", "message"];
 
 export function EnquiryForm({ locale, copy }: { locale: Locale; copy: FormContent }) {
+  const hydrated = useSyncExternalStore(subscribe, hydratedSnapshot, serverSnapshot);
   const [status, setStatus] = useState<Status>("idle");
   const [invalidFields, setInvalidFields] = useState<string[]>([]);
+  const formRef = useRef<HTMLFormElement>(null);
   const submitting = useRef(false);
   const attempt = useRef<{ fingerprint: string; id: string } | null>(null);
+  const pending = status === "sending";
+
+  useEffect(() => {
+    if (status !== "invalid") return;
+    const field = inputOrder.find((name) => invalidFields.includes(name) ||
+      (name === "email" && invalidFields.includes("contact")));
+    const control = field ? formRef.current?.elements.namedItem(field) : null;
+    if (control instanceof HTMLElement) control.focus();
+  }, [status, invalidFields]);
 
   function error(field: Field) {
     return invalidFields.includes(field) ? <small id={`${field}-error`} className="field-error">{copy.errors[field]}</small> : null;
@@ -27,7 +43,7 @@ export function EnquiryForm({ locale, copy }: { locale: Locale; copy: FormConten
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting.current) return;
+    if (!hydrated || submitting.current) return;
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form));
     submitting.current = true;
@@ -52,19 +68,21 @@ export function EnquiryForm({ locale, copy }: { locale: Locale; copy: FormConten
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...data.data, requestId }),
+        signal: AbortSignal.timeout(15_000),
       });
       if (response.ok) {
         attempt.current = null;
         form.reset();
         setStatus("success");
       } else if (response.status === 400) {
-        const data = await response.json() as { fields?: string[] };
-        setInvalidFields(data.fields ?? []);
+        const result = await response.json() as { fields?: string[] };
+        setInvalidFields(result.fields ?? []);
         setStatus("invalid");
-      } else if (response.status === 429) {
-        setStatus("limited");
+      } else if (response.status === 409) {
+        attempt.current = null;
+        setStatus("conflict");
       } else {
-        setStatus("unavailable");
+        setStatus(response.status === 429 ? "limited" : "unavailable");
       }
     } catch {
       setStatus("unavailable");
@@ -73,19 +91,24 @@ export function EnquiryForm({ locale, copy }: { locale: Locale; copy: FormConten
     }
   }
 
+  const requiredMark = <span aria-hidden="true"> *</span>;
+  const failure = status === "invalid" || status === "unavailable" || status === "limited" || status === "conflict";
+
   return (
-    <form className="enquiry-form" onSubmit={submit} noValidate>
-      <div className="form-grid">
+    <form className="enquiry-form" ref={formRef} method="post" action="/api/enquiries" onSubmit={submit} noValidate>
+      <noscript><p className="form-no-script">{copy.noScript}</p></noscript>
+      <fieldset className="form-grid" disabled={!hydrated || pending} aria-busy={pending || undefined}>
+        <p className="wide form-required">{copy.requiredNote}</p>
         <div>
           <label htmlFor="name">
-            {copy.name}
+            <span>{copy.name}{requiredMark}</span>
             <input id="name" name="name" autoComplete="name" maxLength={100} required {...attrs("name")} />
           </label>
           {error("name")}
         </div>
         <div>
           <label htmlFor="location">
-            {copy.location}
+            <span>{copy.location}{requiredMark}</span>
             <input id="location" name="location" autoComplete="address-level2" maxLength={120} required {...attrs("location")} />
           </label>
           {error("location")}
@@ -107,7 +130,7 @@ export function EnquiryForm({ locale, copy }: { locale: Locale; copy: FormConten
         <div className="wide form-hint" id="contact-hint">{error("contact") ?? copy.hint}</div>
         <div className="wide">
           <label htmlFor="propertyType">
-            {copy.propertyType}
+            <span>{copy.propertyType}{requiredMark}</span>
             <span className="select-wrap">
               <select id="propertyType" name="propertyType" defaultValue="" required {...attrs("propertyType")}>
                 <option value="" disabled>{copy.select}</option>
@@ -125,13 +148,14 @@ export function EnquiryForm({ locale, copy }: { locale: Locale; copy: FormConten
           {error("message")}
         </div>
         <div hidden><label htmlFor="website">Website</label><input id="website" name="website" tabIndex={-1} autoComplete="off" /></div>
-      </div>
-      <button className="button button-primary" disabled={status === "sending"} type="submit">
-        {status === "sending" ? copy.pending : copy.button}
+      </fieldset>
+      <button className="button button-primary" disabled={!hydrated} aria-disabled={pending || undefined} type="submit">
+        {pending ? copy.pending : copy.button}
       </button>
-      <div aria-live="polite" role="status" className="form-feedback" data-state={status}>
-        {status === "success" || status === "invalid" || status === "unavailable" || status === "limited" ? copy[status] : null}
+      <div role="status" className="form-feedback" data-state={status}>
+        {status === "sending" ? copy.pending : status === "success" ? copy.success : null}
       </div>
+      <div role="alert" className="form-feedback" data-state={status}>{failure ? copy[status] : null}</div>
     </form>
   );
 }

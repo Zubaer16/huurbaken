@@ -58,7 +58,7 @@
 .header-cta:hover { color: white; background: var(--brick); }
 .button-primary { background: var(--brick); color: #fff; cursor: pointer; }
 .button-primary:hover { background: var(--brick-dark); }
-.button:disabled { opacity: .65; cursor: wait; }
+.button:disabled, .button[aria-disabled="true"] { opacity: .65; cursor: wait; }
 
 .hero { display: grid; grid-template-columns: .92fr 1.08fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; padding-block: clamp(2.5rem, 5vw, 4.5rem); }
 .eyebrow { color: var(--brick); font-size: .78rem; font-weight: 850; letter-spacing: .14em; line-height: 1.5; }
@@ -97,7 +97,7 @@
 .contact-intro { max-width: 35ch; margin: 1rem 0 1.3rem; color: #f5dfe1; }
 .demo-note { color: #f5dfe1; font-size: .88rem; }
 .enquiry-form { padding: clamp(1rem, 3.3vw, 2.25rem); border-radius: .55rem; background: var(--paper); color: var(--ink); }
-.form-grid { display: grid; gap: 1rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.form-grid { min-width: 0; display: grid; gap: 1rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
 .form-grid label { display: grid; align-content: start; gap: .32rem; font-size: .9rem; font-weight: 800; }
 .form-grid input, .form-grid select, .form-grid textarea { display: block; width: 100%; padding: .65rem .75rem; min-height: 2.8rem; border: 1px solid #cbbab0; border-radius: .35rem; background: #fffdfb; color: var(--ink); font-size: 1rem; font-weight: 550; }
 .form-grid textarea { resize: vertical; }
@@ -105,9 +105,11 @@
 .select-wrap { position: relative; }
 .select-wrap::after { content: ""; position: absolute; width: .45rem; height: .45rem; right: .95rem; top: 42%; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); pointer-events: none; }
 .wide { grid-column: 1 / -1; }
+.form-required, .form-no-script { color: var(--muted); font-size: .86rem; }
+.form-no-script { margin-bottom: 1rem; }
 .form-hint { font-size: .86rem; color: var(--muted); margin-top: -.5rem; }
 .enquiry-form .button { margin-top: 1.25rem; }
-.field-error, .form-feedback[data-state="invalid"], .form-feedback[data-state="unavailable"], .form-feedback[data-state="limited"] { color: #922937; }
+.field-error, .form-feedback[data-state="invalid"], .form-feedback[data-state="unavailable"], .form-feedback[data-state="limited"], .form-feedback[data-state="conflict"] { color: #922937; }
 .field-error { font-size: .84rem; }
 .form-grid [aria-invalid="true"] { border-color: #922937; }
 .form-feedback { font-weight: 800; font-size: .9rem; }

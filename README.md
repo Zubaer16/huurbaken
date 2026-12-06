@@ -1,29 +1,59 @@
 # Huurbaken
 
-A Dutch and English enquiry site for a fictional company that buys rented residential property in Germany. Use fictional contact details only.
+Huurbaken is a fictional direct buyer of rented homes and residential buildings in Germany. The 24-hour challenge demo collects fictional owner enquiries in Dutch and English.
 
-Live preview: [Dutch](https://huurbaken-beta.vercel.app/nl) · [English](https://huurbaken-beta.vercel.app/en).
+[Live Dutch site](https://huurbaken-beta.vercel.app/nl) · [Live English site](https://huurbaken-beta.vercel.app/en) · [Brand assets](brand/README.md)
 
-## Run locally
+## Architecture
 
-1. Run `npm ci` on Node.js 22 or newer.
-2. Copy `.env.example` to `.env.local` and set `DATABASE_URL` for a dedicated PostgreSQL database. Set `ENQUIRY_RATE_LIMIT_SECRET` to a randomly generated secret.
-3. Run `npm run db:migrate`, then `npm run dev`.
-4. Open [Dutch](http://localhost:3000/nl) or [English](http://localhost:3000/en).
+One Next.js App Router application on Vercel. Both language routes are prerendered. A small client layer handles the menu and form. The same application serves `POST /api/enquiries` and writes accepted enquiries to managed PostgreSQL. The enquiry API excludes enquiry payloads from its logs.
 
-Run `npm run typecheck` and `npm run build` before pushing. For Vercel, configure `DATABASE_URL` and `ENQUIRY_RATE_LIMIT_SECRET` in the deployment environment and apply the SQL migrations to the target database. Set `SITE_URL` to the canonical production origin if using a custom domain.
+The server accepts UTF-8 JSON up to 8 KiB. Client-side validation provides localized feedback and server-side validation controls writes. The native form targets POST and stays disabled until hydration. An unchanged retry reuses its request ID. PostgreSQL serializes same-ID submissions and per-client writes in a transaction. A replay of the accepted payload succeeds without a new row, while reuse with different fields returns 409. The rate limiter allows five saved enquiries per client in any 15-minute window. Vercel supplies the client IP, which is converted to a keyed digest. Raw IP addresses are excluded from enquiry storage.
 
-## How enquiries work
+## Local setup
 
-Next.js prerenders both language pages. The form posts to the same application's `POST /api/enquiries` route. The handler validates the payload and inserts it into PostgreSQL using a parameterized query. It confirms receipt only after a successful write. Inspect fictional submissions in the database console.
+1. Use Node.js 22 or newer and run `npm ci`.
+2. Copy `.env.example` to `.env.local`. Point `DATABASE_URL` to a dedicated local PostgreSQL database and set `ENQUIRY_RATE_LIMIT_SECRET` to a random server-side secret of at least 32 bytes.
+3. Run `npm run db:migrate` and `npm run dev`. Open [Dutch](http://localhost:3000/nl) or [English](http://localhost:3000/en).
 
-The [brand folder](brand/README.md) has the original SVG wordmark, favicon, palette, and typefaces.
+## Testing
 
-## Verification
+| Command | What it verifies |
+| --- | --- |
+| `npm run build` | Production build and prerendered language pages |
+| `npm run typecheck` | TypeScript across the app and tests |
+| `npm audit` | Package advisories reported by the npm registry |
+| `npx playwright install chromium` then `npm test` | Chromium tests against the production build on port 3041 |
+| `npm run test:db` | HTTP methods, body-size limits, validation, concurrency, idempotency, rate limits, persistence and retention |
 
-Run `node scripts/smoke-enquiries.mjs` with `TEST_SITE_URL` and `TEST_DATABASE_URL` pointing to a local app and dedicated test database with the migrations applied. Use a fresh test database or rate-limiter secret per run. The test checks both routes, validation, the spam trap, concurrent retries, rate limiting and stored rows.
+Run `npm run build` before the browser tests. The browser suite intercepts the enquiry responses, so it runs without a database or writes to the public site. It covers keyboard navigation, localized form states and the responsive matrix at 320, 390, 768, 1024, 1440 and 1920 px in both languages.
 
-The form uses the same validation on the client and server. Retries reuse a request ID and PostgreSQL enforces uniqueness. The rate limit is five saved enquiries per client in 15 minutes. Vercel requests use a daily keyed digest of the platform-provided IP instead of storing the raw IP.
+For the database smoke test, use an empty local database whose name ends in `_test`. Apply the migrations, start the app with that test database and a fresh rate-limit secret, and point `TEST_DATABASE_URL` at the same database. The script defaults to app port 3000. Set `TEST_SITE_URL` for a different local port. GitHub Actions runs both suites using an ephemeral PostgreSQL service.
+
+## Vercel deployment
+
+1. Connect the GitHub main branch and provision a demo-only Neon database.
+2. Set `DATABASE_URL` and `ENQUIRY_RATE_LIMIT_SECRET` as server secrets on Vercel. Use `SITE_URL` only to override the canonical deployment origin.
+3. Apply all migrations with `npm run db:migrate` against the target demo database, then deploy or redeploy.
+4. Confirm both public routes, canonical URLs, hreflang, sitemap and robots. Verify a fictional enquiry in each language in an authorized demo environment.
+
+The Content Security Policy restricts base URLs, plug-ins, framing and form destinations. It preserves static rendering and Next.js hydration. A strict `script-src` policy is deferred because static pages use inline bootstrap scripts, while a per-request nonce requires dynamic rendering. Evaluate build-time hashes or a supported stricter CSP if requirements expand. The app also sends `nosniff`, `DENY` framing, referrer and permissions headers. [Next.js CSP guide](https://nextjs.org/docs/app/guides/content-security-policy)
+
+## Demo data retention
+
+Collect fictional data only. Maintain a seven-day cleanup threshold. The operator should run cleanup daily during the demo and decommission the dedicated database after the review. The demo has no automatic cleanup schedule.
+
+- Set the intended demo database in the shell and run `npm run db:cleanup` for a count-only dry run.
+- Check the target and count. Pass `-- --apply` to apply the seven-day retention policy. Recent records are preserved. The command prints aggregate counts.
+- Managed backups may retain records beyond this threshold according to provider settings.
+
+## Known limitations
+
+The public preview requires a configured production database before accepting enquiries. Review accepted enquiries in the database console. The demo has no email notification or admin dashboard. Use authorized demo environments for enquiry tests.
+
+## Brand and AI usage
+
+The [brand folder](brand/README.md) contains the original vector wordmark, favicon, palette and font names. The SVG uses outlined Manrope Variable glyphs and opens without an installed font. Codex assisted with implementation and verification.
 
 ## Image
 
