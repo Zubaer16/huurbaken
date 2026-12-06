@@ -226,6 +226,39 @@ for (const locale of ['nl', 'en'] as const) {
   })
 }
 
+test.describe('responsive hero image delivery', () => {
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2.625 })
+
+  test('mobile Chromium loads the AVIF hero without a duplicate WebP download', async ({
+    page,
+  }) => {
+    const requests: string[] = []
+    page.on('request', (request) => {
+      const pathname = new URL(request.url()).pathname
+      if (/^\/images\/leipzig-v[12]-/.test(pathname)) requests.push(pathname)
+    })
+    await page.goto('/nl')
+    const image = page.locator('.hero-image img')
+    await expect
+      .poll(() =>
+        image.evaluate(
+          (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+        ),
+      )
+      .toBe(true)
+    const current = await image.evaluate(
+      (img: HTMLImageElement) => new URL(img.currentSrc).pathname,
+    )
+    expect(current).toMatch(/^\/images\/leipzig-v2-\d+\.avif$/)
+    expect(requests).toEqual([current])
+    await expect(image).toHaveAttribute('fetchpriority', 'high')
+    await expect(
+      page.locator('.hero-image source[type="image/avif"]'),
+    ).toHaveCount(1)
+    await expect(image).toHaveAttribute('src', '/images/leipzig-v1-768.webp')
+  })
+})
+
 test('language switch changes the document language in both directions', async ({
   page,
 }) => {

@@ -86,7 +86,7 @@ The [brand folder](brand/README.md) contains the original vector wordmark, favic
 
 ## Image
 
-The illustrative streetscape at `public/images/leipzig.webp` was generated for this demo using the built-in ImageGen tool. It depicts a fictional Leipzig-style street. The hero uses pre-generated 480, 768 and 1120 px WebP variants chosen by the browser.
+The illustrative streetscape at `public/images/leipzig.webp` was generated for this demo using the built-in ImageGen tool. It depicts a fictional Leipzig-style street. The hero uses pre-generated 480, 640, 720, 768, 960 and 1120 px AVIF variants with the original 480, 768 and 1120 px WebP fallback. The browser selects a single candidate from the responsive picture; the existing crop, aspect ratio, alt text and high fetch priority are retained. The AVIF files were encoded from the existing source image (Pillow 12.3, Lanczos resize, quality 63, speed 4, 4:2:0). Public brand and language links disable speculative route prefetching; navigation still works on click.
 
 <details>
 <summary>Generation prompt</summary>

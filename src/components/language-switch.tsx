@@ -15,7 +15,12 @@ export function LanguageSwitch({ locale }: { locale: Locale }) {
           'aria-current': language === locale ? ('page' as const) : undefined,
         }
         return (
-          <Link key={language} {...props} href={`/${language}`}>
+          <Link
+            key={language}
+            {...props}
+            href={`/${language}`}
+            prefetch={false}
+          >
             {language.toUpperCase()}
           </Link>
         )

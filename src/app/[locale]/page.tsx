@@ -65,15 +65,22 @@ export default async function LandingPage({
             <p className="hero-note">{copy.heroNote}</p>
           </div>
           <figure className="hero-image">
-            <img
-              src="/images/leipzig-v1-768.webp"
-              srcSet="/images/leipzig-v1-480.webp 480w, /images/leipzig-v1-768.webp 768w, /images/leipzig-v1-1120.webp 1120w"
-              sizes="(max-width: 760px) 90vw, (max-width: 1280px) 46vw, 620px"
-              width={768}
-              height={512}
-              alt={copy.imageAlt}
-              fetchPriority="high"
-            />
+            <picture>
+              <source
+                type="image/avif"
+                srcSet="/images/leipzig-v2-480.avif 480w, /images/leipzig-v2-640.avif 640w, /images/leipzig-v2-720.avif 720w, /images/leipzig-v2-768.avif 768w, /images/leipzig-v2-960.avif 960w, /images/leipzig-v2-1120.avif 1120w"
+                sizes="(max-width: 760px) 90vw, (max-width: 1280px) 46vw, 620px"
+              />
+              <img
+                src="/images/leipzig-v1-768.webp"
+                srcSet="/images/leipzig-v1-480.webp 480w, /images/leipzig-v1-768.webp 768w, /images/leipzig-v1-1120.webp 1120w"
+                sizes="(max-width: 760px) 90vw, (max-width: 1280px) 46vw, 620px"
+                width={768}
+                height={512}
+                alt={copy.imageAlt}
+                fetchPriority="high"
+              />
+            </picture>
             <figcaption>{copy.imageCaption}</figcaption>
           </figure>
         </section>
