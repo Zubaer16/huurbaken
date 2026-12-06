@@ -146,8 +146,8 @@ export default async function LandingPage({
               <p className="eyebrow">{copy.contactLabel}</p>
               <h2>{copy.contactTitle}</h2>
               <p className="contact-intro">{copy.contactIntro}</p>
-              <p className="demo-note">
-                {copy.demo} <a href="#privacy">{copy.privacyTitle}</a>
+              <p className="enquiry-note">
+                {copy.dataNotice} <a href="#privacy">{copy.privacyTitle}</a>
               </p>
             </div>
             <EnquiryForm locale={locale} copy={copy.form} />
@@ -166,7 +166,6 @@ export default async function LandingPage({
         <div className="wrap footer-privacy" id="privacy" tabIndex={-1}>
           <h2>{copy.privacyTitle}</h2>
           <p>{copy.privacy}</p>
-          <small>{copy.fictional}</small>
         </div>
       </footer>
     </>

@@ -9,7 +9,7 @@ const errors: Record<string, string> = {
   limited:
     'Too many sign-in attempts. Please wait 15 minutes before trying again.',
   unavailable:
-    'Reviewer access is temporarily unavailable. Please contact the demo operator.',
+    'Reviewer access is temporarily unavailable. Please contact the site operator.',
 }
 
 export default async function ReviewerLogin({
@@ -26,11 +26,10 @@ export default async function ReviewerLogin({
       : undefined
   return (
     <main id="reviewer-main" tabIndex={-1} className="wrap review-login">
-      <p className="eyebrow">PRIVATE DEMO ACCESS</p>
-      <h1>Review the enquiry workflow.</h1>
+      <p className="eyebrow">PRIVATE ACCESS</p>
+      <h1>Sign in to view enquiries.</h1>
       <p>
-        Sign in with the dedicated reviewer account supplied in the submission
-        instructions. No real contact information is required.
+        Use your reviewer account to view saved enquiries and download a CSV.
       </p>
       <form
         className="review-panel review-login-form"

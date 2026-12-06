@@ -40,7 +40,7 @@ export default function ReviewerLayout({ children }: { children: ReactNode }) {
         </header>
         {children}
         <footer className="wrap review-footer">
-          Huurbaken is a fictional company. The public demo is for fictional enquiries.
+          Huurbaken · Authorized access only.
         </footer>
       </body>
     </html>

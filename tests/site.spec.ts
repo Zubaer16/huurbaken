@@ -16,7 +16,7 @@ const labels = {
     invalid: 'Controleer de gemarkeerde velden en probeer het opnieuw.',
     success: 'Uw aanvraag is ontvangen.',
     unavailable: 'We konden uw aanvraag niet opslaan. Probeer het zo nog eens.',
-    noScript: 'Schakel JavaScript in om een demoaanvraag te versturen.',
+    noScript: 'Schakel JavaScript in om uw aanvraag te versturen.',
   },
   en: {
     heading: 'Sell your property with tenants in place.',
@@ -33,7 +33,7 @@ const labels = {
     invalid: 'Check the highlighted fields and try again.',
     success: 'Your enquiry has been received.',
     unavailable: 'We couldn’t save your enquiry. Please try again in a moment.',
-    noScript: 'Enable JavaScript to send a demo enquiry.',
+    noScript: 'Enable JavaScript to send your enquiry.',
   },
 } as const
 
@@ -257,7 +257,7 @@ test('reviewer routes protect data while signed out', async ({
   await page.goto('/admin/enquiries')
   await expect(page).toHaveURL(/\/admin\/login/)
   await expect(
-    page.getByRole('heading', { name: 'Review the enquiry workflow.' }),
+    page.getByRole('heading', { name: 'Sign in to view enquiries.' }),
   ).toBeVisible()
   const csv = await request.get('/api/reviewer/export')
   expect(csv.status()).toBe(401)
